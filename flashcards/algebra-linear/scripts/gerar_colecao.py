@@ -23,10 +23,7 @@ def render_card(module, card):
     front = markup(card["frente"])
     back = markup(card["verso"])
     source = card.get("fonte", module["fonte"])
-    if source.startswith("local:"):
-        citation = html.escape(source.removeprefix("local:"))
-    else:
-        citation = '<a href="' + html.escape(source, quote=True) + '">Referência técnica</a>'
+    citation = '<a href="' + html.escape(source, quote=True) + '">Referência técnica</a>'
     back += '<br><br><small>Fonte: ' + citation + ". Exemplo autoral quando aplicável.</small>"
     tags = f'algebra_linear algebra_linear::{module["numero"]:02d} nivel::{module["nivel"]} tipo::{card["tipo"]}'
     deck = f'Álgebra linear::{module["numero"]:02d} {module["tema"]}'
@@ -82,7 +79,7 @@ def main():
 <title>Álgebra linear: cartões de estudo</title>
 <style>body{font:17px/1.6 system-ui;background:#f3f5f7;color:#172330;max-width:850px;margin:30px auto;padding:16px}
 article{background:white;padding:22px;margin:18px 0;border-radius:12px}h2{font-size:20px}small{color:#4e6175}
-img{display:block;max-width:100%;max-height:480px;object-fit:contain;margin:12px auto}summary{cursor:pointer;color:#1455a0}
+summary{cursor:pointer;color:#1455a0}
 input{padding:12px;font:inherit;width:90%}code{background:#eef1f5}header{margin-bottom:25px}</style>
 <header><h1>Álgebra linear</h1><p>TOTAL_CARDS cartões de introdução e prática. Tente responder antes de abrir o verso.</p>
 <label>Buscar tema ou pergunta <input id="busca" type="search" placeholder="Ex.: projeção, SVD ou algebra_linear::03"></label>

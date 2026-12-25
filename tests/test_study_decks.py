@@ -59,6 +59,7 @@ class ArtifactValidation(unittest.TestCase):
                 deck.write_text('\n'.join(lines)+'\n',encoding='utf-8')
                 result = self.run_script(target, 'validar_colecao.py')
                 self.assertNotEqual(result.returncode, 0)
+                self.assertIn('O TSV completo diverge da fonte editorial', result.stderr)
 
     def test_changed_calculation_fails(self):
         for topic in TOPICS:
@@ -73,6 +74,7 @@ class ArtifactValidation(unittest.TestCase):
                 self.assertEqual(generated.returncode, 0, generated.stderr)
                 result = self.run_script(target, 'validar_colecao.py')
                 self.assertNotEqual(result.returncode, 0)
+                self.assertIn(key, result.stderr)
 
     def test_obsolete_csv_rejected(self):
         for topic in TOPICS:

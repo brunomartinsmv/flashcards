@@ -469,6 +469,7 @@ for n,q,a,p,t in C:
  for page in page_list: assert re.search(rf'(?m)^\s*{page}\s*$',pages[page-1]), ('footer',p,q)
 # unique fronts and no empty content
 assert len({x[1] for x in C})==len(C)
+assert all(q.strip() and a.strip() and p.strip() and t.strip() for _,q,a,p,t in C)
 earlier_fronts=set()
 for path in sorted(DECK_ROOT.glob('0[1-4]_*.txt')):
  with path.open(encoding='utf-8-sig',newline='') as f:
@@ -490,9 +491,8 @@ def build(rows,path,delimiter='\t'):
   w.writerow(['#columns:Frente','Verso','Tags','Deck'])
   for n,q,a,p,t in rows:
    # PDF and printed pagination match in all cited content pages.
-   pdf_ref=' e '.join(p.split(','))
-   print_ref=' e '.join(p.split(','))
-   ref=f'<br><small>Fonte: Apostila CPA, ed. janeiro/2026, p. impressa {print_ref} (PDF {pdf_ref}).</small>'
+   page_ref=' e '.join(p.split(','))
+   ref=f'<br><small>Fonte: Apostila CPA, ed. janeiro/2026, p. impressa {page_ref} (PDF {page_ref}).</small>'
    tags=' '.join(['cpa::apostila',f'cpa::{n:02d}',*[f'tema::{x}' for x in t.split()]])
    w.writerow([q,a+ref,tags,deck_names[n]])
 ROOT.mkdir(parents=True,exist_ok=True)
@@ -500,8 +500,6 @@ for n in sorted({x[0] for x in C}):
  build([x for x in C if x[0]==n],DECK_ROOT/f'cpa_{n:02d}.tsv')
 build(C,DECK_ROOT/'cpa_apostila_completo.tsv')
 # Coverage mapping, taking every scheduled task title and description from the source plan.
-topic_dir=DECK_ROOT
-topic_dir.mkdir(exist_ok=True)
 topic_files=[]
 for item in plan:
  n=int(re.search(r'CPA\s+(\d+)',item['titulo']).group(1))
@@ -510,19 +508,18 @@ for item in plan:
  title=re.split(r'\s+—\s+',item['titulo'],maxsplit=1)[1].replace('/',' e ')
  portable_title=re.sub(r'[<>:"\\|?*]', ' - ', title).rstrip(' .')
  filename=f'{n:02d} - {portable_title}.csv'
- build(cards,topic_dir/filename,delimiter=',')
+ build(cards,DECK_ROOT/filename,delimiter=',')
  topic_files.append((filename,len(cards)))
-with (topic_dir/'INDICE.md').open('w',encoding='utf-8') as f:
+with (DECK_ROOT/'INDICE.md').open('w',encoding='utf-8') as f:
  f.write('# CPA por tema\n\nArquivos CSV em ordem numérica do planejamento. Cada arquivo contém Frente, Verso, Tags e Deck. A coluna Deck cria os subdecks dentro de CPA automaticamente ao importar novos cartões no Anki.\n\n')
  for filename,count in topic_files:
   f.write(f'- [{filename}](<{filename}>): {count} cartões.\n')
  f.write('\nImporte estes CSVs ou o consolidado desta pasta. Os dois contêm os mesmos cartões. As tarefas de revisão e simulado estão mapeadas em `apostila/cobertura.csv`.\n')
 review_tags={8:['cpa::01','cpa::02','cpa::03','cpa::04','cpa::05','cpa::06','cpa::07'],19:['cpa::09','cpa::10','cpa::11','cpa::14','cpa::15','cpa::16'],20:['cpa::12','cpa::13','cpa::17','cpa::18'],30:['cpa::23','cpa::24','cpa::25','cpa::26','cpa::27','cpa::28','cpa::29'],39:['cpa::01','cpa::02','cpa::03','cpa::04','cpa::05','cpa::06','cpa::07','cpa::09','cpa::10','cpa::11','cpa::12','cpa::13','cpa::14','cpa::15','cpa::16','cpa::17','cpa::18','cpa::21','cpa::22','cpa::23','cpa::24','cpa::25','cpa::26','cpa::27','cpa::28','cpa::29','cpa::31','cpa::32','cpa::33']}
 rows=[]
-for ix,item in enumerate(plan):
+for item in plan:
  n=int(re.search(r'CPA\s+(\d+)',item['titulo']).group(1)); title=item['titulo']; desc=item['descricao']
  if n==22:
-  tags=['cpa::22']
   selection='cpa::22 (seguros); revisão: cpa::09 a cpa::18 e cpa::21'
   deck='cpa_22.tsv + seleção de revisão dos decks CPA09–18 e CPA21'
   status='Conteúdo novo no deck CPA22 e revisão por tags; não duplicar notas.'

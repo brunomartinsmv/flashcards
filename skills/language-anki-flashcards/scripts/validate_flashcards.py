@@ -41,8 +41,30 @@ BANNED_EASY = {
 }
 
 
+CLOZE_RE = re.compile(r"\{\{c\d+::(.*?)(?:::.*?)?\}\}")
+META_CARD_RE = re.compile(r"\b(?:anki|duolingo)\b")
+SPANISH_MISSING_ACCENT = (
+    "manana",
+    "mananas",
+    "articulo",
+    "articulos",
+    "facil",
+    "faciles",
+    "facilmente",
+    "dificil",
+    "dificiles",
+    "dificilmente",
+    "tambien",
+    "rapido",
+    "rapida",
+    "rapidos",
+    "rapidas",
+    "rapidamente",
+)
+
+
 def strip_markup(s: str) -> str:
-    s = re.sub(r"\{\{c\d+::(.*?)(?::.*?)?\}\}", r"\1", s)
+    s = CLOZE_RE.sub(r"\1", s)
     s = re.sub(r"<[^>]+>", "", s)
     s = s.replace("_____", "")
     return s
@@ -137,7 +159,7 @@ def inventory(lang: str, exclude: Path | None = None) -> tuple[set[str], set[str
             fronts.add(accentless(n))
             for m in re.findall(r"<b>(.*?)</b>", front, flags=re.I):
                 targets.add(norm(m))
-            for m in re.findall(r"\{\{c\d+::(.*?)(?::.*?)?\}\}", front):
+            for m in CLOZE_RE.findall(front):
                 targets.add(norm(m))
             if "<br" in back.lower() or "\n" in back:
                 first = re.split(r"<br\s*/?>|\n", back, maxsplit=1, flags=re.I)[0].strip()
@@ -190,16 +212,17 @@ def validate(path: Path, lang: str | None, skip_gate: bool) -> int:
         seen_local.add(accentless(n))
         if n in fronts_inv or accentless(n) in fronts_inv:
             errors.append(f"L{i}: frente já no inventário: {front[:80]}")
-        if "anki" in front.lower() or "duolingo" in front.lower():
+        front_lower = front.lower()
+        if META_CARD_RE.search(front_lower):
             errors.append(f"L{i}: card meta proibido")
 
         if language == "spanish":
-            for bad in ("manana", "articulo", "facil", "dificil", "tambien", "rapido"):
-                if bad in front.lower():
+            for bad in SPANISH_MISSING_ACCENT:
+                if re.search(rf"\b{bad}\b", front_lower):
                     errors.append(f"L{i}: possível acento faltando ({bad})")
 
         target = None
-        m = re.search(r"\{\{c\d+::(.*?)(?::.*?)?\}\}", front)
+        m = CLOZE_RE.search(front)
         if m:
             target = m.group(1).strip()
         elif "_____" in front:

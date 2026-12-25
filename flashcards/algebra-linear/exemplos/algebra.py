@@ -53,14 +53,14 @@ def calcular():
 
 def main():
     calculated = {k: np.asarray(v).tolist() for k, v in calcular().items()}
-    modules = json.loads((ROOT / 'fontes/cartoes.json').read_text())['modulos']
+    modules = json.loads((ROOT / 'fontes/cartoes.json').read_text(encoding='utf-8'))['modulos']
     checks = [c['verificacao_nucleo'] for m in modules for c in m['cartoes'] if 'verificacao_nucleo' in c]
     assert len(checks) == len(calculated) == len({c['id'] for c in checks})
     assert {c['id'] for c in checks} == set(calculated)
     for c in checks:
         np.testing.assert_allclose(calculated[c['id']], c['esperado'], rtol=1e-10, atol=1e-10, err_msg=c['id'])
     report = {'calculados': calculated, 'verificados': len(checks), 'numpy': np.__version__}
-    (ROOT / 'exemplos/resultados.json').write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n')
+    (ROOT / 'exemplos/resultados.json').write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     print(f'{len(checks)} exercícios de álgebra linear verificados.')
 
 
