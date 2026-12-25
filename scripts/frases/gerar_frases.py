@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BASE = ROOT / 'scripts' / 'frases'
 DATA = BASE / 'frases.json'
-LANGS = {'it': ('italian', 'Italiano', 'italiano'), 'es': ('spanish', 'Espanhol', 'espanhol'), 'en': ('english', 'Inglês', 'ingles')}
+LANGS = {'it': ('italian', 'italiano'), 'es': ('spanish', 'espanhol'), 'en': ('english', 'ingles')}
 NIVEIS = {'basico': ('01', 'Básico'), 'intermediario': ('02', 'Intermediário'), 'avancado': ('03', 'Avançado')}
 TEMAS = {'01': 'Rotina e organização', '02': 'Serviços compras e viagens', '03': 'Relações e comunicação', '04': 'Trabalho e colaboração', '05': 'Estudos e projetos'}
 HEAD = ['#separator:Comma', '#html:false', '#tags column:3', '#deck column:4', '#columns:Frente,Verso,Tags,Deck']
@@ -24,14 +24,14 @@ def main() -> None:
     ids = Counter((r['nivel'], r['tema']) for r in rows)
     assert set(ids) == {(n,t) for n in NIVEIS for t in TEMAS}
     assert all(v == 30 for v in ids.values()), ids
+    old_inventory = json.loads((BASE / 'frentes_anteriores.json').read_text(encoding='utf-8'))
     all_counts = {}
-    for lang, (folder, lang_name, idioma_tag) in LANGS.items():
+    for lang, (folder, idioma_tag) in LANGS.items():
         fronts = [r[lang].strip() for r in rows]
         assert all(fronts), f'Frente vazia: {lang}'
         dup = [k for k,v in Counter(map(norm, fronts)).items() if v > 1]
         assert not dup, f'Frentes repetidas em {lang}: {dup[:5]}'
-        old_file = BASE / 'frentes_anteriores.json'
-        old = set(json.loads(old_file.read_text(encoding='utf-8')).get({'it':'italian','es':'spanish','en':'english'}[lang], []))
+        old = set(old_inventory.get(folder, []))
         collisions = sorted(set(map(norm, fronts)) & set(old))
         assert not collisions, f'Colisões locais em {lang}: {collisions[:5]}'
         target = ROOT / 'flashcards' / folder
@@ -55,7 +55,6 @@ def main() -> None:
             datasets += level_items
         write_csv(target/'Frases - Completo.csv', datasets)
         all_counts[lang] = {'total': len(datasets), 'por_nivel': dict(Counter(r['nivel'] for r in rows)), 'por_tema_nivel': {f'{n}/{t}': ids[(n,t)] for n in NIVEIS for t in TEMAS}}
-    old_inventory = json.loads((BASE / 'frentes_anteriores.json').read_text(encoding='utf-8'))
     manifest = {
         'fonte': 'scripts/frases/frases.json',
         'gerador': 'scripts/frases/gerar_frases.py',

@@ -8,7 +8,6 @@ import json
 import re
 import zipfile
 from collections import Counter
-from pathlib import Path
 
 import numpy as np
 
@@ -77,7 +76,7 @@ def main():
         assert archive.testzip() is None
         names = archive.namelist()
         assert len(names) == len(set(names)), "Entradas repetidas no ZIP."
-        assert set(names) == {str(p.relative_to(ROOT)) for p in package_paths()}, "Arquivos ausentes ou inesperados no ZIP."
+        assert set(names) == {p.relative_to(ROOT).as_posix() for p in package_paths()}, "Arquivos ausentes ou inesperados no ZIP."
         for name in archive.namelist():
             assert archive.read(name) == (ROOT / name).read_bytes(), f"Pacote desatualizado: {name}"
         assert all("media/" + name in archive.namelist() for name in set(image_refs))

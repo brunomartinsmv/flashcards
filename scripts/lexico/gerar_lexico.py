@@ -79,9 +79,7 @@ def generate():
             if word in known:
                 omitted.append({'termo': front, 'portugues': back, 'motivo': 'Já está em um arquivo anterior do idioma.'})
                 continue
-            if folder_name in {'italian', 'spanish'} and word in {'notizia', 'noticia'}:
-                back = 'notícia'
-            elif folder_name == 'english' and word == 'news':
+            if folder_name == 'english' and word == 'news':
                 back = 'notícia; notícias'
             if folder_name == 'italian' and word == 'nipote':
                 back += '; também pode significar neto, conforme o contexto.'

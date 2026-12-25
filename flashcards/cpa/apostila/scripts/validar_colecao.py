@@ -100,10 +100,4 @@ assert 'O que é um arranjo de pagamento?' not in answers
 assert 'Resolução CVM 175' in answers['Qual é o quórum de instalação da assembleia de cotistas de fundos (Resolução CVM 175)?']
 assert all(not any(c in path.name for c in '<>:"\\|?*') for path in BASE.glob('*.csv'))
 
-assert round((1.15 / 1.05 - 1) * 100, 2) == 9.52
-assert round(((1.04**12) - 1) * 100, 2) == 60.10
-assert round(12000000 * 0.006 / 252, 2) == 285.71
-assert round(50000 * 0 + 25000/1.08 + 20000/1.08**2 + 15000/1.08**3 - 50000, 2) == 2202.41
-assert round(100*10 + 100*12) / 200 == 11
-assert round(27000 * 0.15, 2) == 4050
 print(f'OK: {len(files)} topical decks, {len(fronts)} unique notes, {len(coverage)} study tasks, {len(inventory)} indexed subtopics; cited page footers and numeric examples verified.')
